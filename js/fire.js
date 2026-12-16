@@ -2,8 +2,11 @@
 // plus flackernder Lichtschein im Raum. Additives Zeichnen hellt die gemalten Flammen auf,
 // statt sie zu verdecken.
 
-export function createFire(canvas, glow) {
-  const W = 170, H = 190;                 // Größe in Bühnenpixeln (wie im CSS)
+// Alle Flammen-Maße beziehen sich auf eine 170 × 190 große Öffnung (Wohnzimmer).
+// Kleinere Kamine (Blick durch die Flurtür) nutzen dieselbe Animation, nur kleiner skaliert:
+// Die Canvas muss dafür nur dasselbe Seitenverhältnis haben.
+export function createFire(canvas, glow, { glowBase = 0.55 } = {}) {
+  const W = 170, H = 190;
   const ctx = canvas.getContext('2d');
   let k = 1, running = false, last = 0, flick = 0;
   const parts = [];
@@ -52,7 +55,7 @@ export function createFire(canvas, glow) {
     }
     // Lichtschein im Raum flackert mit
     flick += (Math.random() - 0.5) * 0.12; flick *= 0.85;
-    if (glow) glow.style.opacity = (0.55 + flick + Math.sin(now / 230) * 0.06).toFixed(3);
+    if (glow) glow.style.opacity = (glowBase + flick + Math.sin(now / 230) * 0.06).toFixed(3);
     requestAnimationFrame(tick);
   };
 

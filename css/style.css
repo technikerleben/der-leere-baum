@@ -50,6 +50,14 @@ button { font-family: inherit; cursor: pointer; }
   background: radial-gradient(closest-side, rgba(255, 150, 50, .32), rgba(255, 120, 30, .12) 55%, rgba(255, 110, 20, 0));
   mix-blend-mode: screen; }
 
+/* Kamin im Wohnzimmer, gesehen durch die Flurtür: gleiche Flammen, kleiner (Seitenverhältnis 170:190) */
+#flames2 { position: absolute; z-index: 1; left: 96px; top: 416px; width: 102px; height: 114px; pointer-events: none; display: none;
+  border-radius: 51px 51px 0 0 / 48px 48px 0 0;
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 22%); mask-image: linear-gradient(to top, transparent 0, #000 22%); }
+#fireglow2 { position: absolute; z-index: 3; left: -180px; top: 230px; width: 660px; height: 560px; pointer-events: none; display: none;
+  background: radial-gradient(closest-side, rgba(255, 150, 50, .26), rgba(255, 120, 30, .08) 60%, rgba(255, 110, 20, 0));
+  mix-blend-mode: screen; }
+
 /* Schnee nur in den Scheiben, nicht auf Fensterkreuz und Vorhängen: Maske aus dem Hintergrundbild */
 #winsnow { position: absolute; z-index: 1; left: 702px; top: 118px; width: 288px; height: 296px; pointer-events: none; display: none; opacity: .85;
   -webkit-mask-image: url('../assets/img/bg/fenster_maske.png'); mask-image: url('../assets/img/bg/fenster_maske.png');

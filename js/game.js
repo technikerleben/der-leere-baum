@@ -58,6 +58,7 @@ const sayEl = $('#say'), menuEl = $('#menu'), choicesEl = $('#choices'), labelEl
 const invItems = $('#invItems'), invActions = $('#invActions'), darkEl = $('#dark');
 let scale = 1;
 const flames = createFire($('#flames'), $('#fireglow'));
+const flames2 = createFire($('#flames2'), $('#fireglow2'), { glowBase: 0.5 });
 function fit() {
   scale = Math.min(innerWidth / W, innerHeight / H);
   stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
@@ -337,6 +338,9 @@ function render() {
   $('#winsnow').style.display = inWz ? 'block' : 'none';
   $('#flames').style.display = $('#fireglow').style.display = inWz ? 'block' : 'none';
   inWz ? flames.resume() : flames.pause();
+  const inFlur = S.scene === 'flur';
+  $('#flames2').style.display = $('#fireglow2').style.display = inFlur ? 'block' : 'none';
+  inFlur ? flames2.resume() : flames2.pause();
   darkEl.style.display = S.scene === 'sofa' ? 'block' : 'none';
   if (S.scene === 'sofa') drawDark();
   renderInv();
@@ -813,7 +817,7 @@ async function finale() {
     }
   }
   await wait(2500);
-  document.body.classList.add('hide-ui'); fire(false); flames.pause();
+  document.body.classList.add('hide-ui'); fire(false); flames.pause(); flames2.pause();
   const v1 = await playVideo('video_finale_innen');
   // Außenansicht mit Gruß
   const v2 = await playVideo('video_finale_aussen');
