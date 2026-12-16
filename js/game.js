@@ -1,5 +1,6 @@
 // Der leere Baum – ein kleines Weihnachts-Point-and-Click-Adventure
 import { NAMES, LINES, VOICED, ITEMS } from './texte.js';
+import { createFire } from './fire.js';
 import { initAudio, setMusic, setSfx, setVoice, startMusic, fire, musicBox, sfx, duckMusic, loadVoice, playVoice, stopVoiceAudio } from './audio.js';
 
 // ================= Einstellungen =================
@@ -56,6 +57,7 @@ const stage = $('#stage'), sceneEl = $('#scene'), layer = $('#layer');
 const sayEl = $('#say'), menuEl = $('#menu'), choicesEl = $('#choices'), labelEl = $('#label');
 const invItems = $('#invItems'), invActions = $('#invActions'), darkEl = $('#dark');
 let scale = 1;
+const flames = createFire($('#flames'), $('#fireglow'));
 function fit() {
   scale = Math.min(innerWidth / W, innerHeight / H);
   stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
@@ -331,7 +333,10 @@ function render() {
   for (const sp of sc.sprites().filter(Boolean)) sceneEl.appendChild(spriteEl(sp));
   S.pop.clear();
   $('#btnBack').style.display = sc.back ? 'block' : 'none';
-  $('#winsnow').style.display = S.scene === 'wohnzimmer' ? 'block' : 'none';
+  const inWz = S.scene === 'wohnzimmer';
+  $('#winsnow').style.display = inWz ? 'block' : 'none';
+  $('#flames').style.display = $('#fireglow').style.display = inWz ? 'block' : 'none';
+  inWz ? flames.resume() : flames.pause();
   darkEl.style.display = S.scene === 'sofa' ? 'block' : 'none';
   if (S.scene === 'sofa') drawDark();
   renderInv();
@@ -753,7 +758,7 @@ async function finale() {
     }
   }
   await wait(2500);
-  document.body.classList.add('hide-ui'); fire(false);
+  document.body.classList.add('hide-ui'); fire(false); flames.pause();
   const v1 = await playVideo('video_finale_innen');
   // Außenansicht mit Gruß
   const v2 = await playVideo('video_finale_aussen');
