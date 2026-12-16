@@ -55,5 +55,9 @@ export function createSnow(canvas, { count = 700, speed = 1, size = 1 } = {}) {
   };
   requestAnimationFrame(tick);
 
-  return { stop() { running = false; ro.disconnect(); renderer.dispose(); geo.dispose(); mat.dispose(); } };
+  // Pausieren statt zerstören: renderer.dispose() einer Instanz friert andere Instanzen ein.
+  return {
+    pause() { running = false; },
+    resume() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); } },
+  };
 }

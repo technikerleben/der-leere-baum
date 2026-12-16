@@ -638,16 +638,20 @@ toggleBtn('#btnSound', 'sfx', setSfx, '🔊', '🔇');
 toggleBtn('#btnVoice', 'voice', setVoice, '🗣️', '🗣️');
 
 // ================= Schnee (three.js) =================
-let snowFull = null, snowWin = null;
+// Jede Schnee-Ebene wird einmal angelegt und danach nur pausiert oder fortgesetzt.
+const snowLayers = {};
 async function snow(which, on) {
   try {
-    const { createSnow } = await import('./snow.js');
-    if (which === 'full') {
-      if (on && !snowFull) { $('#snow').style.display = 'block'; snowFull = createSnow($('#snow'), { count: 650 }); }
-      if (!on && snowFull) { snowFull.stop(); snowFull = null; $('#snow').style.display = 'none'; }
-    } else if (on && !snowWin) {
-      snowWin = createSnow($('#winsnow'), { count: 90, speed: 0.8, size: 0.7 });
-    } else if (!on && snowWin) { snowWin.stop(); snowWin = null; }
+    const canvas = $(which === 'full' ? '#snow' : '#winsnow');
+    if (which === 'full') canvas.style.display = on ? 'block' : 'none';
+    let layer = snowLayers[which];
+    if (!layer && on) {
+      const { createSnow } = await import('./snow.js');
+      layer = snowLayers[which] = which === 'full'
+        ? createSnow(canvas, { count: 650 })
+        : createSnow(canvas, { count: 90, speed: 0.8, size: 0.7 });
+    }
+    if (layer) on ? layer.resume() : layer.pause();
   } catch (err) { console.warn('Schnee nicht verfügbar', err); }
 }
 
