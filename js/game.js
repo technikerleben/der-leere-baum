@@ -369,11 +369,44 @@ function showLabelText(t, e) {
   labelEl.textContent = t; labelEl.style.left = p.x + 'px'; labelEl.style.top = p.y + 'px'; labelEl.style.display = 'block';
 }
 
+// ================= Spielstand =================
+// Handys werfen Tabs im Hintergrund oft aus dem Speicher. Der Stand wird deshalb nach jeder
+// abgeschlossenen Aktion im Browser gespeichert und kann auf dem Startbild fortgesetzt werden.
+const SAVE_KEY = 'der-leere-baum-spielstand-v1';
+let playMs = 0, resumeAt = null;               // nur echte Spielzeit zählen
+const playTime = () => playMs + (resumeAt ? Date.now() - resumeAt : 0);
+function clockRun(on) {
+  if (on && resumeAt === null) resumeAt = Date.now();
+  if (!on && resumeAt !== null) { playMs += Date.now() - resumeAt; resumeAt = null; }
+}
+function saveGame() {
+  if (!S.started || S.done || S.scene === 'titel') return;
+  const f = { ...S.f }; delete f.katzeRennt;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      scene: S.scene, inv: S.inv, hung: S.hung, f, hint: S.hint, playMs: playTime(), savedAt: Date.now(),
+    }));
+  } catch {}
+}
+function loadGame() {
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (d && SCENES[d.scene] && Array.isArray(d.inv) && Array.isArray(d.hung) && d.hung.length < 4) return d;
+  } catch {}
+  return null;
+}
+function clearGame() { try { localStorage.removeItem(SAVE_KEY); } catch {} }
+document.addEventListener('visibilitychange', () => {
+  if (!S.started || S.done) return;
+  if (document.hidden) { clockRun(false); saveGame(); } else clockRun(true);
+});
+addEventListener('pagehide', saveGame);
+
 // ================= Bedienung =================
 async function run(fn) {
   if (S.busy) return;
   S.busy = true;
-  try { await fn(); } catch (err) { console.error(err); } finally { S.busy = false; }
+  try { await fn(); } catch (err) { console.error(err); } finally { S.busy = false; saveGame(); }
 }
 async function result(r) {
   r = await r;
@@ -622,7 +655,7 @@ async function goTo(scene) {
   S.scene = scene;
   if (scene === 'sofa') { light = { x: 300, y: 560 }; prevLight = { ...light }; }
   fire(scene === 'wohnzimmer'); snow('win', scene === 'wohnzimmer');
-  render();
+  render(); saveGame();
   if (scene === 'sofa' && !S.f.sofaInfo) { S.f.sofaInfo = true; await me('Ich leuchte unter das Sofa. Mal sehen, was hier so liegt …'); }
 }
 $('#btnBack').addEventListener('click', (e) => { e.stopPropagation(); if (!S.busy && !S.talking) goTo(SCENES[S.scene].back); });
@@ -686,16 +719,19 @@ function playVideo(name) {
 // ================= Intro =================
 async function titleScreen() {
   document.body.classList.add('hide-ui');
+  const saved = loadGame();
   const src = await loadFirst(['haus_aussen_dunkel']);
   const t = overlay(`${src ? `<img src="${src}" alt="">` : ''}
     <div class="title">Der leere Baum</div>
     <div class="subtitle">Ein kleines Weihnachtsabenteuer</div>
     <div class="tonhinweis"><span>♪</span>Am schönsten mit Ton<span>♪</span></div>
-    <button class="startbtn">Spielen</button>
+    <button class="startbtn">${saved ? 'Weiterspielen' : 'Spielen'}</button>
+    ${saved ? '<button class="newbtn">Neu beginnen</button>' : ''}
     <div class="loading">Tippe auf Dinge, um sie anzusehen, zu nehmen oder zu benutzen.</div>`);
   snow('full', true);
   preload();
-  t.querySelector('.startbtn').addEventListener('click', (e) => { e.stopPropagation(); startGame(t); }, { once: true });
+  t.querySelector('.startbtn').addEventListener('click', (e) => { e.stopPropagation(); startGame(t, saved); }, { once: true });
+  t.querySelector('.newbtn')?.addEventListener('click', (e) => { e.stopPropagation(); clearGame(); startGame(t, null); }, { once: true });
 }
 function preload() {
   ['bg_wohnzimmer', 'bg_flur', 'closeup_sofa', 'haus_aussen_hell', 'bg_wohnzimmer_finale',
@@ -703,7 +739,7 @@ function preload() {
     'katze_schlafend_glocke', 'katze_rennend', 'katze_spielt', 'spieluhr_zu', 'spieluhr_offen',
     ...Object.keys(ITEMS)].forEach((n) => loadImg(n));
 }
-async function startGame(t) {
+async function startGame(t, saved) {
   initAudio(); startMusic();
   VOICED.forEach((id) => loadVoice(id));
   setTimeout(() => fetch('assets/video/video_finale_innen.mp4').catch(() => {}), 8000); // Video vorab laden
@@ -711,7 +747,8 @@ async function startGame(t) {
   try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); } catch {}
   try { await screen.orientation?.lock?.('landscape'); } catch {}
   fit();
-  t.querySelector('.startbtn').remove(); t.querySelector('.loading')?.remove();
+  t.querySelector('.startbtn').remove(); t.querySelector('.newbtn')?.remove(); t.querySelector('.loading')?.remove();
+  if (saved) return continueGame(t, saved);
   t.querySelectorAll('.title, .subtitle, .tonhinweis').forEach((el) => { el.style.transition = 'opacity 1s'; el.style.opacity = 0; });
   S.busy = true;
   const vid = await playVideo('video_intro');
@@ -722,7 +759,25 @@ async function startGame(t) {
   await wait(1200); t.remove(); vid?.remove();
   document.body.classList.remove('hide-ui');
   await line('stern_intro');
-  S.busy = false; S.startTime = Date.now();
+  S.busy = false; S.started = true; clockRun(true); saveGame();
+  idleHint();
+}
+// Gespeicherten Stand fortsetzen: ohne Intro direkt in den Raum
+async function continueGame(t, d) {
+  S.busy = true;
+  Object.assign(S, { scene: d.scene, inv: d.inv, hung: d.hung, f: d.f || {}, hint: { ...S.hint, ...d.hint } });
+  S.sternFace = S.hung.length ? 'normal' : 'traurig';
+  playMs = d.playMs || 0;
+  if (S.scene === 'sofa') { light = { x: 300, y: 560 }; prevLight = { ...light }; }
+  render(); fire(S.scene === 'wohnzimmer'); snow('win', S.scene === 'wohnzimmer');
+  t.querySelectorAll('.title, .subtitle, .tonhinweis').forEach((el) => { el.style.transition = 'opacity .6s'; el.style.opacity = 0; });
+  t.style.transition = 'opacity 1s'; t.style.opacity = 0;
+  snow('full', false);
+  await wait(1000); t.remove();
+  document.body.classList.remove('hide-ui');
+  S.started = true; clockRun(true);
+  await line('stern_zurueck');
+  S.busy = false;
   idleHint();
 }
 // Nach 75 Sekunden ohne Fortschritt meldet sich Funkel leise (einmal je Flaute)
@@ -739,7 +794,7 @@ function idleHint() {
 
 // ================= Finale =================
 async function finale() {
-  S.endTime = Date.now();
+  clockRun(false); S.done = true; clearGame();
   S.sternFace = 'jubelnd'; render();
   await line('stern_finale');
   sfx.lightsOn();
@@ -773,7 +828,7 @@ async function finale() {
   } else { v1?.remove(); snow('full', true); }
   const card = document.createElement('div'); card.className = 'endcard';
   card.innerHTML = '<h1></h1><p></p><p class="extra"></p>';
-  const sec = Math.round(((S.endTime || Date.now()) - (S.startTime || Date.now())) / 1000);
+  const sec = Math.round(playTime() / 1000);
   const extra = [`Deine Zeit: ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`];
   if (sec < 180) extra.push('🏅 Meisterdetektiv!');
   if (S.f.strumpf) extra.push('★ Geheimer Strumpf gefunden');

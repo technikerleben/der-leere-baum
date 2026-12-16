@@ -23,6 +23,7 @@ export const LINES = {
   stern_glaskugel: ['funkel', 'Meine Glaskugel! Ich kann mich darin spiegeln. [kichert] Ich sehe fantastisch aus.'],
   stern_strohstern: ['funkel', 'Oh – ein Kollege! Na gut, ein kleiner Kollege. Aus Stroh. Aber herzlich willkommen!'],
   stern_zapfen: ['funkel', 'Der Zapfen! Ein bisschen staubig, aber das macht nichts. Wir sind ja unter uns.'],
+  stern_zurueck: ['funkel', 'Da bist du ja wieder! Schnell, weiter geht\'s!'],
   stern_noch_drei: ['funkel', 'Noch drei!'],
   stern_noch_zwei: ['funkel', 'Noch zwei! Wir schaffen das!'],
   stern_noch_einer: ['funkel', '[aufgeregt] Nur noch einer! Ich halte das kaum aus!'],
