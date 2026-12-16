@@ -5,8 +5,8 @@ import { initAudio, setMusic, setSfx, setVoice, startMusic, fire, musicBox, sfx,
 // ================= Einstellungen =================
 const params = new URLSearchParams(location.search);
 const CONFIG = {
-  gruss: params.get('gruss') || 'Frohe Weihnachten!',
-  unterzeile: params.get('von') ? `Liebe Grüße von ${params.get('von')}` : 'Danke fürs Schmücken!',
+  gruss: params.get('gruss') || 'Frohe Weihnachten 2026',
+  unterzeile: params.get('von') ? `wünscht ${params.get('von')}` : 'wünscht Familie Wegemann',
 };
 const W = 1672, H = 941;
 // Vorhandene Videos in assets/video/. Neue Datei hinzugefügt? Hier eintragen.

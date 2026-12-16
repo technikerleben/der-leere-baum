@@ -38,6 +38,6 @@ Oben rechts lassen sich Musik, Geräusche und Stimmen getrennt an- und ausschalt
 
 ## Adressen-Parameter
 
-- `?von=Christoph` ändert die Unterzeile im Abspann zu „Liebe Grüße von Christoph“
+- `?von=Oma%20und%20Opa` ändert die Unterzeile im Abspann zu „wünscht Oma und Opa“ (Standard: Familie Wegemann)
 - `?gruss=Frohes%20Fest!` ändert die Überschrift im Abspann
 - `?debug` zeigt die Klickflächen gelb umrandet
