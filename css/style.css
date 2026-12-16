@@ -20,7 +20,7 @@ button { font-family: inherit; cursor: pointer; }
 .hs.exit { cursor: e-resize; }
 .debug .hs { outline: 3px dashed rgba(255, 255, 0, .7); background: rgba(255, 255, 0, .08); }
 
-.sprite { position: absolute; transform: translate(-50%, -100%); cursor: pointer; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .45)); transition: opacity .4s; }
+.sprite { position: absolute; z-index: 2; transform: translate(-50%, -100%); cursor: pointer; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .45)); transition: opacity .4s; }
 .sprite.top { transform: translate(-50%, 0); }
 .sprite img { display: block; width: 100%; height: auto; pointer-events: none; }
 .sprite.fixh img { height: 100%; width: auto; }
@@ -39,23 +39,24 @@ button { font-family: inherit; cursor: pointer; }
 .stern { animation: float 3.5s ease-in-out infinite; }
 @keyframes float { 50% { transform: translate(-50%, -103%) rotate(2deg); } }
 
-#dark { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+#dark { position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
 #snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; z-index: 12; }
+/* Ebenen: Hintergrund/Klickflächen 0 · Schnee & Flammen 1 · Figuren/Gegenstände 2 · Feuerschein 3 · Dunkelheit 4 · Overlays 10+ */
 /* Kaminfeuer: Flammen in der Öffnung (Bogen oben, unten weich ausgeblendet, damit die Holzscheite sichtbar bleiben) */
-#flames { position: absolute; left: 68px; top: 440px; width: 170px; height: 190px; pointer-events: none; display: none;
+#flames { position: absolute; z-index: 1; left: 68px; top: 440px; width: 170px; height: 190px; pointer-events: none; display: none;
   border-radius: 85px 85px 0 0 / 80px 80px 0 0;
   -webkit-mask-image: linear-gradient(to top, transparent 0, #000 22%); mask-image: linear-gradient(to top, transparent 0, #000 22%); }
-#fireglow { position: absolute; left: -350px; top: 170px; width: 1000px; height: 760px; pointer-events: none; display: none;
+#fireglow { position: absolute; z-index: 3; left: -350px; top: 170px; width: 1000px; height: 760px; pointer-events: none; display: none;
   background: radial-gradient(closest-side, rgba(255, 150, 50, .32), rgba(255, 120, 30, .12) 55%, rgba(255, 110, 20, 0));
   mix-blend-mode: screen; }
 
 /* Schnee nur in den Scheiben, nicht auf Fensterkreuz und Vorhängen: Maske aus dem Hintergrundbild */
-#winsnow { position: absolute; left: 702px; top: 118px; width: 288px; height: 296px; pointer-events: none; display: none; opacity: .85;
+#winsnow { position: absolute; z-index: 1; left: 702px; top: 118px; width: 288px; height: 296px; pointer-events: none; display: none; opacity: .85;
   -webkit-mask-image: url('../assets/img/bg/fenster_maske.png'); mask-image: url('../assets/img/bg/fenster_maske.png');
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 
 /* Hover-Beschriftung */
-#label { position: absolute; padding: 6px 16px; font-size: 30px; font-weight: 700; color: #fff; text-shadow: 0 2px 4px #000, 0 0 12px #000; pointer-events: none; transform: translate(-50%, -130%); white-space: nowrap; display: none; }
+#label { position: absolute; z-index: 50; padding: 6px 16px; font-size: 30px; font-weight: 700; color: #fff; text-shadow: 0 2px 4px #000, 0 0 12px #000; pointer-events: none; transform: translate(-50%, -130%); white-space: nowrap; display: none; }
 
 /* Sprechtext */
 #say { position: absolute; left: 50%; top: 26px; transform: translateX(-50%); max-width: 1250px; min-width: 500px; padding: 22px 34px; border-radius: 22px; background: rgba(12, 10, 28, .86); border: 3px solid rgba(255, 214, 140, .5); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); font-size: 38px; line-height: 1.28; display: none; z-index: 30; }
