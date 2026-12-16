@@ -68,6 +68,9 @@ const LINES = {
   nk_nein: ['nk', 'Nehmen Sie das sofort weg. Ich bin im Dienst!'],
 };
 
+// Nur diese Zeilen werden gesprochen (Aufnahme oder Gerätestimme). Alles andere erscheint als Sprechblase.
+const VOICED = new Set(['stern_intro', 'nk_begruessung', 'nk_schnurrbart', 'stern_finale', 'stern_abschied']);
+
 // ================= Gegenstände =================
 const ITEMS = {
   wollknaeuel: { name: 'Wollknäuel', emoji: '🧶', look: 'Ein rotes Wollknäuel. Rollt gern weg. Katzen finden das unwiderstehlich.' },
@@ -159,7 +162,7 @@ function speakTTS(text, who) {
   });
 }
 async function voice(id, text, who) {
-  if (!S.voice || !S.sound || who === 'me') return 'off';
+  if (!S.voice || !S.sound || who === 'me' || !VOICED.has(id)) return 'off';
   const r = await playVoiceFile(id);
   if (r === 'done') return 'done';
   return speakTTS(text, who);
@@ -167,7 +170,9 @@ async function voice(id, text, who) {
 async function say(who, text, id) {
   hideMenu();
   const clean = text.replace(/\[[^\]]*\]\s*/g, '');
-  sayEl.className = who;
+  // Sprechblase am Sprecher, wenn er im Bild ist
+  const bubble = S.scene === 'wohnzimmer' && !document.body.classList.contains('hide-ui') && (who === 'funkel' || who === 'nk');
+  sayEl.className = who + (bubble ? ' bubble ' + who + '-pos' : '');
   sayEl.querySelector('b').textContent = NAMES[who] || '';
   sayEl.querySelector('span').textContent = clean;
   sayEl.style.display = 'block';
@@ -177,7 +182,7 @@ async function say(who, text, id) {
     let done = false;
     const finish = () => { if (done) return; done = true; stopVoice(); resolve(); };
     skipFn = finish;
-    const t0 = Date.now(), minT = Math.max(1700, clean.length * 58);
+    const t0 = Date.now(), minT = Math.max(2000, clean.length * 65);
     voice(id, clean, who).then((r) => {
       const rest = r === 'done' ? 350 : Math.max(0, minT - (Date.now() - t0));
       setTimeout(finish, rest);

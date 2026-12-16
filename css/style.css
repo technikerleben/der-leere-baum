@@ -45,6 +45,15 @@ button { font-family: inherit; cursor: pointer; }
 #say.me { font-style: italic; }
 #say.me b { display: none; }
 
+/* Sprechblasen an Funkel und am Nussknacker */
+#say.bubble { transform: none; min-width: 0; max-width: 880px; border-radius: 34px; background: #fffaf0; color: #2a1a0c; border: 4px solid #e0b264; }
+#say.bubble::before { content: ''; position: absolute; left: -34px; top: 34px; border: 18px solid transparent; border-right: 22px solid #e0b264; }
+#say.bubble::after { content: ''; position: absolute; left: -24px; top: 37px; border: 15px solid transparent; border-right: 18px solid #fffaf0; }
+#say.funkel-pos { left: 590px; top: 40px; max-width: 700px; }
+#say.nk-pos { left: 265px; top: 150px; }
+#say.bubble.funkel b { color: #b07a00; }
+#say.bubble.nk b { color: #b3261e; }
+
 /* Verb-Menü */
 #menu { position: absolute; display: none; z-index: 40; min-width: 300px; padding: 12px; border-radius: 22px; background: rgba(28, 18, 10, .94); border: 3px solid #d9a55b; box-shadow: 0 12px 30px rgba(0, 0, 0, .6); }
 #menu h4 { margin: 2px 8px 10px; font-size: 30px; color: #ffd98f; }
