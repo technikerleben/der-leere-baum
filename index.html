@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b1230">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Der leere Baum</title>
+  <meta name="description" content="Ein kleines Weihnachts-Abenteuer zum Durchklicken.">
+  <link rel="icon" href="assets/img/figuren/stern_normal.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Berkshire+Swash&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": { "three": "./js/vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <div id="stage">
+    <div id="scene"></div>
+    <canvas id="winsnow"></canvas>
+    <canvas id="dark" width="1672" height="941"></canvas>
+    <div id="layer"></div>
+    <canvas id="snow"></canvas>
+
+    <div id="label"></div>
+    <div id="say"><b></b><span></span></div>
+    <div id="menu"></div>
+    <div id="choices"></div>
+
+    <div id="hud">
+      <button id="btnHint" title="Tipp von Funkel"><img src="assets/img/figuren/stern_normal.webp" alt="Tipp"></button>
+      <button id="btnVoice" title="Stimmen an/aus">🗣️</button>
+      <button id="btnSound" title="Ton an/aus">🔊</button>
+    </div>
+    <button id="btnBack">◀ Zurück</button>
+
+    <div id="inv">
+      <div id="invItems"></div>
+      <div id="invActions">
+        <button data-a="look">Ansehen</button>
+        <button data-a="use">Benutzen</button>
+        <button data-a="drop">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rotate"><div>📱↻<p>Bitte das Handy quer halten.</p></div></div>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>
