@@ -681,6 +681,7 @@ async function titleScreen() {
   const t = overlay(`${src ? `<img src="${src}" alt="">` : ''}
     <div class="title">Der leere Baum</div>
     <div class="subtitle">Ein kleines Weihnachtsabenteuer</div>
+    <div class="tonhinweis"><span>♪</span>Am schönsten mit Ton<span>♪</span></div>
     <button class="startbtn">Spielen</button>
     <div class="loading">Tippe auf Dinge, um sie anzusehen, zu nehmen oder zu benutzen.</div>`);
   snow('full', true);
@@ -702,7 +703,7 @@ async function startGame(t) {
   try { await screen.orientation?.lock?.('landscape'); } catch {}
   fit();
   t.querySelector('.startbtn').remove(); t.querySelector('.loading')?.remove();
-  t.querySelectorAll('.title, .subtitle').forEach((el) => { el.style.transition = 'opacity 1s'; el.style.opacity = 0; });
+  t.querySelectorAll('.title, .subtitle, .tonhinweis').forEach((el) => { el.style.transition = 'opacity 1s'; el.style.opacity = 0; });
   S.busy = true;
   const vid = await playVideo('video_intro');
   if (!vid) { t.querySelector('img')?.classList.add('kb-in'); await wait(4200); }
