@@ -73,7 +73,8 @@ button { font-family: inherit; cursor: pointer; }
 #hud { position: absolute; right: 22px; top: 22px; display: flex; gap: 14px; z-index: 35; }
 #hud button { width: 92px; height: 92px; border-radius: 50%; border: 3px solid rgba(255, 214, 140, .6); background: rgba(12, 10, 28, .7); font-size: 42px; padding: 0; display: grid; place-items: center; }
 #hud button img { width: 80%; }
-#hud button.off { opacity: .45; }
+#hud button.off { opacity: .45; position: relative; }
+#hud button.off::after { content: ''; position: absolute; left: 18%; right: 18%; top: 50%; height: 5px; background: #ff7a6b; transform: rotate(-45deg); border-radius: 3px; }
 #btnHint { animation: glow 2.5s ease-in-out infinite; }
 @keyframes glow { 50% { box-shadow: 0 0 26px rgba(255, 210, 90, .8); } }
 #btnBack { position: absolute; left: 22px; top: 22px; z-index: 35; padding: 16px 28px; font-size: 34px; font-weight: 700; color: #fff3dc; background: rgba(12, 10, 28, .8); border: 3px solid rgba(255, 214, 140, .6); border-radius: 50px; display: none; }

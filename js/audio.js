@@ -2,9 +2,9 @@
 // Keine Audiodateien, keine Lizenzfragen. Melodien: „Stille Nacht“ (1818) und
 // „O Tannenbaum“ (19. Jh.), beide gemeinfrei.
 
-let ctx = null, master, sfxBus, musicBus, verb, noise;
+let ctx = null, master, sfxBus, musicBus, voiceBus, musicMute, sfxMute, verb, noise;
 let musicOn = false, musicTimer = null, fireTimer = null, fireNode = null;
-let enabled = true;
+let sfxOn = true, musicEnabled = true, voiceOn = true;
 
 const NOTE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
 const hz = (n) => {
@@ -16,8 +16,12 @@ export function initAudio() {
   if (ctx) { ctx.resume(); return; }
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
-  sfxBus = ctx.createGain(); sfxBus.gain.value = 0.8; sfxBus.connect(master);
-  musicBus = ctx.createGain(); musicBus.gain.value = 0.18; musicBus.connect(master);
+  // Drei getrennte Kanäle mit eigenem Schalter: Musik, Geräusche, Stimmen
+  musicMute = ctx.createGain(); musicMute.gain.value = musicEnabled ? 1 : 0; musicMute.connect(master);
+  sfxMute = ctx.createGain(); sfxMute.gain.value = sfxOn ? 1 : 0; sfxMute.connect(master);
+  voiceBus = ctx.createGain(); voiceBus.gain.value = voiceOn ? 1.1 : 0; voiceBus.connect(master);
+  sfxBus = ctx.createGain(); sfxBus.gain.value = 0.8; sfxBus.connect(sfxMute);
+  musicBus = ctx.createGain(); musicBus.gain.value = 0.18; musicBus.connect(musicMute);
   // Hall
   verb = ctx.createConvolver();
   const len = ctx.sampleRate * 2.6, ir = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -27,18 +31,18 @@ export function initAudio() {
   }
   verb.buffer = ir;
   const vg = ctx.createGain(); vg.gain.value = 0.35; verb.connect(vg); vg.connect(master);
-  musicBus.connect(verb);
-  const sv = ctx.createGain(); sv.gain.value = 0.25; sfxBus.connect(sv); sv.connect(verb);
+  musicMute.connect(verb);
+  const sv = ctx.createGain(); sv.gain.value = 0.25; sfxMute.connect(sv); sv.connect(verb);
   // Rauschen
   noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const nd = noise.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
 }
 
-export function setEnabled(on) {
-  enabled = on;
-  if (ctx) master.gain.setTargetAtTime(on ? 0.9 : 0, ctx.currentTime, 0.05);
-}
+const fade = (node, v) => { if (ctx && node) node.gain.setTargetAtTime(v, ctx.currentTime, 0.05); };
+export function setMusic(on) { musicEnabled = on; fade(musicMute, on ? 1 : 0); }
+export function setSfx(on) { sfxOn = on; fade(sfxMute, on ? 1 : 0); }
+export function setVoice(on) { voiceOn = on; fade(voiceBus, on ? 1.1 : 0); if (!on) stopVoiceAudio(); }
 
 // ---------- Bausteine ----------
 function env(g, t, a, peak, d) {
@@ -69,7 +73,7 @@ function tine(freq, t, vol = 0.25, dest = musicBus) {
   tone(freq * 5.4, t, 0.18, { vol: vol * 0.12, dest });
 }
 const now = () => ctx.currentTime + 0.02;
-const ok = () => ctx && enabled;
+const ok = () => ctx && sfxOn;
 
 // ---------- Melodien ----------
 // [Note, Länge in Achteln]
@@ -124,7 +128,7 @@ export function duckMusic(on) {
 
 // Spieluhr: gibt die Dauer in Sekunden zurück
 export function musicBox() {
-  if (!ok()) return 0;
+  if (!ok()) return 2.5; // auch ohne Ton kurz warten, damit die Spieluhr „spielt“
   duckMusic(true);
   const t0 = now(), end = playMelody(TANNENBAUM, t0, 0.36, 0.4, sfxBus, 2);
   setTimeout(() => duckMusic(false), (end - t0 + 1) * 1000);
@@ -215,8 +219,7 @@ let voiceSrc = null;
 export function playVoice(buf) {
   return new Promise((res) => {
     const s = ctx.createBufferSource(); s.buffer = buf;
-    const g = ctx.createGain(); g.gain.value = 1.1;
-    s.connect(g); g.connect(master);
+    s.connect(voiceBus);
     s.onended = () => { if (voiceSrc === s) voiceSrc = null; res('done'); };
     voiceSrc = s; s.start();
   });

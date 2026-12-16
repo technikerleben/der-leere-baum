@@ -1,5 +1,5 @@
 // Der leere Baum – ein kleines Weihnachts-Point-and-Click-Adventure
-import { initAudio, setEnabled, startMusic, fire, musicBox, sfx, duckMusic, loadVoice, playVoice, stopVoiceAudio } from './audio.js';
+import { initAudio, setMusic, setSfx, setVoice, startMusic, fire, musicBox, sfx, duckMusic, loadVoice, playVoice, stopVoiceAudio } from './audio.js';
 
 // ================= Einstellungen =================
 const params = new URLSearchParams(location.search);
@@ -110,7 +110,7 @@ const S = {
   scene: 'titel', inv: [], sel: null, hung: [], busy: false, talking: false,
   sternFace: 'traurig', nkFace: 'neutral', pop: new Set(), newItem: null,
   hint: { glocke: 0, kugel: 0, strohstern: 0, zapfen: 0 },
-  f: {}, sound: true, voice: true,
+  f: {}, voice: true,
 };
 const has = (i) => S.inv.includes(i);
 if (params.has('debug')) window.__S = S;
@@ -172,7 +172,7 @@ function speakTTS(text, who) {
   });
 }
 async function voice(id, text, who) {
-  if (!S.voice || !S.sound || who === 'me' || !VOICED.has(id)) return 'off';
+  if (!S.voice || who === 'me' || !VOICED.has(id)) return 'off';
   const buf = await Promise.race([loadVoice(id), wait(8000).then(() => null)]);
   if (buf) return playVoice(buf);
   return speakTTS(text, who);
@@ -702,15 +702,18 @@ $('#btnBack').addEventListener('click', (e) => { e.stopPropagation(); if (!S.bus
 
 // ================= HUD =================
 $('#btnHint').addEventListener('click', (e) => { e.stopPropagation(); if (S.scene !== 'titel' && !S.talking) run(hint); });
-$('#btnSound').addEventListener('click', (e) => {
-  e.stopPropagation(); S.sound = !S.sound; setEnabled(S.sound);
-  if (!S.sound) stopVoice();
-  e.currentTarget.textContent = S.sound ? '🔊' : '🔇';
-});
-$('#btnVoice').addEventListener('click', (e) => {
-  e.stopPropagation(); S.voice = !S.voice; if (!S.voice) stopVoice();
-  e.currentTarget.classList.toggle('off', !S.voice);
-});
+function toggleBtn(sel, key, setter, onIcon, offIcon) {
+  const btn = $(sel);
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation(); S[key] = !S[key]; setter(S[key]);
+    if (key === 'voice' && !S.voice) stopVoice();
+    btn.textContent = S[key] ? onIcon : offIcon; btn.classList.toggle('off', !S[key]);
+  });
+}
+S.music = true; S.sfx = true;
+toggleBtn('#btnMusic', 'music', setMusic, '🎵', '🎵');
+toggleBtn('#btnSound', 'sfx', setSfx, '🔊', '🔇');
+toggleBtn('#btnVoice', 'voice', setVoice, '🗣️', '🗣️');
 
 // ================= Schnee (three.js) =================
 let snowFull = null, snowWin = null;
