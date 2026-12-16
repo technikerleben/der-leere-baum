@@ -41,7 +41,10 @@ button { font-family: inherit; cursor: pointer; }
 
 #dark { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
 #snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; z-index: 12; }
-#winsnow { position: absolute; left: 702px; top: 118px; width: 288px; height: 296px; pointer-events: none; display: none; opacity: .8; }
+/* Schnee nur in den Scheiben, nicht auf Fensterkreuz und Vorhängen: Maske aus dem Hintergrundbild */
+#winsnow { position: absolute; left: 702px; top: 118px; width: 288px; height: 296px; pointer-events: none; display: none; opacity: .85;
+  -webkit-mask-image: url('../assets/img/bg/fenster_maske.png'); mask-image: url('../assets/img/bg/fenster_maske.png');
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 
 /* Hover-Beschriftung */
 #label { position: absolute; padding: 6px 16px; font-size: 30px; font-weight: 700; color: #fff; text-shadow: 0 2px 4px #000, 0 0 12px #000; pointer-events: none; transform: translate(-50%, -130%); white-space: nowrap; display: none; }
