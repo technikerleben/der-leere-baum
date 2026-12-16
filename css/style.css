@@ -27,6 +27,9 @@ button { font-family: inherit; cursor: pointer; }
 @keyframes pop { 0% { transform: translate(-50%, -100%) scale(.4); } 70% { transform: translate(-50%, -100%) scale(1.15); } 100% { transform: translate(-50%, -100%) scale(1); } }
 .sprite.run { animation: run 1.3s ease-in forwards; }
 @keyframes run { to { transform: translate(-50%, -100%) translateX(-760px); opacity: 0; } }
+#scene .sprite.stern.dizzy { animation: dizzy 1.6s cubic-bezier(.3,.1,.3,1); }
+@keyframes dizzy { 0% { transform: translate(-50%, -100%) rotate(0); } 70% { transform: translate(-50%, -100%) rotate(1000deg); } 85% { transform: translate(-50%, -100%) rotate(1060deg); } 100% { transform: translate(-50%, -100%) rotate(1080deg); } }
+.endcard p.extra { font-size: 36px; color: #ffe4a3; margin-top: 18px; }
 .stern { animation: float 3.5s ease-in-out infinite; }
 @keyframes float { 50% { transform: translate(-50%, -103%) rotate(2deg); } }
 

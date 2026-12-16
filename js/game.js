@@ -66,13 +66,17 @@ const LINES = {
   nk_schnurrbart: ['nk', '[gerührt] Sie … Sie haben es bemerkt. Niemand bemerkt je den Schnurrbart. Dreiundvierzig Jahre Pflege! Jeden Morgen gebürstet, jeden Abend gezwirbelt … [räuspert sich] Nun gut. Hier. Nehmen Sie die Kurbel. Und erzählen Sie allen vom Schnurrbart.'],
   nk_danach: ['nk', 'Der Schnurrbart lässt Sie herzlich grüßen.'],
   nk_nein: ['nk', 'Nehmen Sie das sofort weg. Ich bin im Dienst!'],
+  nk_strumpf: ['nk', '[verblüfft] Ein Strumpf? Am Kaminsims? … [räuspert sich] Nun. Das ist … korrekt. Sehr korrekt. Das hat seit dreiundvierzig Jahren niemand mehr gemacht. Respekt.'],
+  stern_strumpf: ['funkel', 'Ein Strumpf am Kamin! Das hat hier noch keiner entdeckt. Du bist ja ein richtiger Profi!'],
+  stern_schwindel_1: ['funkel', 'Hui! Hör auf! Mir wird ganz schwindelig … Dreht sich die Welt, oder bin das ich?'],
+  stern_schwindel_2: ['funkel', 'Nicht schon wieder! Ich bin ein Christbaumstern, kein Karussell!'],
 };
 
 // Nur diese Zeilen werden gesprochen (Aufnahme oder Gerätestimme). Alles andere erscheint als Sprechblase.
 const VOICED = new Set([
   'stern_intro', 'stern_finale', 'stern_abschied',
   'stern_glocke', 'stern_glaskugel', 'stern_strohstern', 'stern_zapfen', 'stern_noch_drei', 'stern_noch_zwei', 'stern_noch_einer',
-  'nk_begruessung', 'nk_schnurrbart', 'nk_kurbel', 'nk_wache', 'nk_tschuess', 'nk_hut', 'nk_holzklotz', 'nk_haus', 'nk_danach', 'nk_nein',
+  'nk_begruessung', 'nk_schnurrbart', 'nk_kurbel', 'nk_wache', 'nk_tschuess', 'nk_hut', 'nk_holzklotz', 'nk_haus', 'nk_danach', 'nk_nein', 'nk_strumpf',
 ]);
 
 // ================= Gegenstände =================
@@ -90,6 +94,7 @@ const ITEMS = {
   glocke: { name: 'Glocke', emoji: '🔔', look: 'Die goldene Glocke! Die gehört an den Baum.' },
   glaskugel: { name: 'Glaskugel', emoji: '🔴', look: 'Die rote Glaskugel. Ganz heil geblieben! Ab an den Baum damit.' },
   strohstern: { name: 'Strohstern', emoji: '✴️', look: 'Ein Strohstern. Leicht wie eine Feder. Der gehört an den Baum.' },
+  socke: { name: 'Strumpf', emoji: '🧦', look: 'Ein langer, gestreifter Strumpf. Viel zu groß für einen Fuß. Genau richtig für einen Kamin.' },
   zapfen: { name: 'Zapfen', emoji: '🌲', look: 'Ein gläserner Zapfen. Etwas staubig, aber er glänzt noch.' },
 };
 const ORNAMENTS = ['glocke', 'glaskugel', 'strohstern', 'zapfen'];
@@ -218,6 +223,7 @@ const SCENES = {
     ],
     sprites: () => [
       { hs: 'nussknacker', img: ['nussknacker_' + S.nkFace, 'nussknacker_neutral'], x: 168, y: 344, h: 195, emoji: '💂' },
+      S.f.strumpf && { hs: 'strumpf', id: 'strumpf', img: 'socke', x: 268, y: 352, h: 150, emoji: '🧦', top: true },
       { hs: 'stern', img: ['stern_' + S.sternFace, 'stern_normal'], x: 482, y: 124, w: 122, emoji: '⭐', cls: 'stern' },
       ...S.hung.map((o) => ({ hs: 'baum', id: 'orn_' + o, img: o, ...ORN_POS[o], emoji: ITEMS[o].emoji, top: true })),
       S.f.spieluhrOffen
@@ -248,7 +254,7 @@ const SCENES = {
     ],
   },
   sofa: {
-    bg: 'closeup_sofa', back: 'wohnzimmer',
+    bg: 'closeup_sofa', bgAlt: () => S.f.socke ? 'closeup_sofa_leer' : null, back: 'wohnzimmer',
     rects: [
       ['sofaunten', 0, 0, 1672, 330], ['socke', 1160, 335, 350, 190], ['papier', 95, 490, 215, 150],
       ['knopf', 1370, 655, 100, 65], ['staub', 185, 415, 140, 75], ['staub', 1090, 390, 110, 60],
@@ -267,8 +273,9 @@ const DEFAULTS = {
 };
 const HS = {
   // --- Wohnzimmer ---
-  kamin: { name: 'Kamin', look: 'Ein knisterndes Kaminfeuer. Gemütlich. Und heiß – meine Finger bleiben bei mir.', take: 'Autsch. Nein.', use: 'Mir ist schon warm genug.',
-    item: (i) => i === 'wollknaeuel' ? 'Die Wolle verbrennen? Niemals! Die hat noch eine Aufgabe.' : null },
+  kamin: { name: 'Kamin', look: () => S.f.strumpf ? 'Ein knisterndes Kaminfeuer. Am Sims hängt jetzt ein Strumpf. Wie es sich gehört.' : 'Ein knisterndes Kaminfeuer. Gemütlich. Und heiß – meine Finger bleiben bei mir. Am Sims fehlt irgendwas …', take: 'Autsch. Nein.', use: 'Mir ist schon warm genug.',
+    item: (i) => i === 'socke' ? hangStocking() : i === 'wollknaeuel' ? 'Die Wolle verbrennen? Niemals! Die hat noch eine Aufgabe.' : null },
+  strumpf: { name: 'Strumpf', look: 'Ein Strumpf am Kaminsims. Vielleicht ist morgen früh etwas drin.', take: 'Der bleibt hängen. Das ist Tradition.' },
   baum: { name: 'Weihnachtsbaum',
     look: () => S.hung.length ? `Schon ${S.hung.length} von 4 Schmuckstücken hängen dran. Es wird!` : 'Ein Weihnachtsbaum ganz ohne Schmuck. Wie eine Geschichte ohne Ende.',
     take: 'Den ganzen Baum? Der passt nicht in meine Tasche.', use: 'Zum Schmücken brauche ich erst mal Schmuck. Logisch.',
@@ -277,7 +284,7 @@ const HS = {
     take: 'Funkel bleibt da oben. Da gehört er hin.', use: () => hint(), talk: () => hint(),
     item: (i) => ORNAMENTS.includes(i) ? hang(i) : 'Funkel schaut mich verwirrt an.' },
   nussknacker: { name: 'Nussknacker', look: 'Ein Nussknacker in Paradeuniform. Er schaut auf mich herab. Wörtlich.',
-    take: 'Lieber nicht. Er hat sehr kräftige Zähne.', use: () => talkNK(), talk: () => talkNK(), item: () => nk('nk_nein', 'empoert').then(() => { S.nkFace = 'neutral'; render(); }) },
+    take: 'Lieber nicht. Er hat sehr kräftige Zähne.', use: () => talkNK(), talk: () => talkNK(), item: (i) => i === 'socke' ? hangStocking() : nk('nk_nein', 'empoert').then(() => { S.nkFace = 'neutral'; render(); }) },
   fenster: { name: 'Fenster', look: 'Draußen schneit es dicke Flocken. Perfektes Wetter, um drinnen Rätsel zu lösen.', take: 'Das Fenster bleibt, wo es ist.', use: 'Aufmachen? Dann wird es kalt, und Funkel bekommt Schnupfen.' },
   kommode: { name: 'Kommode', look: 'Eine alte Kommode mit Messingknöpfen.', take: 'Viel zu schwer.', use: 'Ich wühle in den Schubladen. Tischdecken, Kerzenstummel und ein kaputtes Gummiband. Nichts Brauchbares.' },
   spieluhr: { name: 'Spieluhr',
@@ -346,7 +353,15 @@ const HS = {
 
   // --- Unter dem Sofa ---
   zapfen_hs: { name: 'Zapfen', look: 'Da liegt ein gläserner Zapfen! Etwas staubig, aber heil.', take: () => pick('zapfen', 'zapfen', 'Hab ihn! Jetzt aber schnell zurück zum Baum.'), use: () => HS.zapfen_hs.take() },
-  socke: { name: 'Socke', look: 'Eine einzelne Socke. Ihr Zwilling ist seit Jahren verschollen. Ein Rätsel für ein anderes Weihnachten.', take: 'Die gehört mir nicht. Hoffe ich.' },
+  socke: { name: 'Socke',
+    look: () => {
+      if (S.f.socke) return 'Da lag mal ein Strumpf. Jetzt nur noch Staub.';
+      S.f.sockeBlick = (S.f.sockeBlick || 0) + 1;
+      if (S.f.sockeBlick === 1) return 'Eine einzelne Socke. Ihr Zwilling ist seit Jahren verschollen. Ein Rätsel für ein anderes Weihnachten.';
+      S.f.sockeErkannt = true;
+      return 'Moment … die ist viel zu lang für eine Socke. Das ist ein Strumpf! Ein richtiger Weihnachtsstrumpf!';
+    },
+    take: () => S.f.socke ? 'Da ist nichts mehr.' : S.f.sockeErkannt ? pick('socke', 'socke', 'Den Strumpf nehme ich mit. Ich weiß auch schon, wo er hingehört.') : 'Die gehört mir nicht. Hoffe ich.' },
   papier: { name: 'Zettel', look: 'Ein zerknüllter Zettel. Darauf steht: „Nicht vergessen: Batterien kaufen!“ Zu spät.', take: 'Nur Altpapier.' },
   knopf: { name: 'Knopf', look: 'Ein Knopf. Der fehlt garantiert an irgendeiner Strickjacke.', take: 'Knöpfe gibt es im Flur genug.' },
   staub: { name: 'Wollmaus', look: 'Wollmäuse. Ziemlich große Wollmäuse. Eine hat mich gerade angeguckt.', take: 'Bäh. Nein.' },
@@ -383,7 +398,7 @@ function render() {
   const sc = SCENES[S.scene]; if (!sc) return;
   sceneEl.innerHTML = '';
   const bg = new Image(); bg.className = 'bg'; bg.draggable = false;
-  loadImg(sc.bg).then((s) => { if (s) bg.src = s; });
+  loadFirst([sc.bgAlt?.(), sc.bg].filter(Boolean)).then((s) => { if (s) bg.src = s; });
   sceneEl.appendChild(bg);
   for (const [id, x, y, w, h] of sc.rects) {
     const d = document.createElement('div');
@@ -442,6 +457,7 @@ function onHotspot(id, e) {
   e.stopPropagation();
   if (S.scene === 'sofa' && !litAt(prevLight, toBase(e))) return; // erst hinleuchten
   const h = HS[id];
+  if (id === 'stern' && !S.sel && starTapped()) return;
   if (h.go) { hideMenu(); goTo(h.go); return; }
   if (S.sel) { const it = S.sel; deselect(); run(() => useItemOn(it, id)); return; }
   showMenu(id, toBase(e));
@@ -518,6 +534,7 @@ async function useAlone(it) {
   if (it === 'taschenlampe') { sfx.click(); return me('Klick. Nichts. Keine Batterien drin.'); }
   if (it === 'taschenlampe_an') { sfx.click(); return me(S.scene === 'wohnzimmer' && !S.f.zapfen ? 'Licht! Jetzt noch die dunkle Ecke. Unter dem Sofa vielleicht?' : 'Klick. Licht! Fehlt nur noch eine dunkle Ecke.'); }
   if (ORNAMENTS.includes(it)) return S.scene === 'wohnzimmer' ? hang(it) : me(`${ITEMS[it].name} gehört an den Baum. Der steht im Wohnzimmer.`);
+  if (it === 'socke') return me('Den Strumpf muss man irgendwo aufhängen. Am besten da, wo es warm ist.');
   if (it === 'besen' || it === 'besen_haken') return me('Ich fege ein bisschen. Sauberer. Aber kein Schmuck in Sicht.');
   if (it === 'wollknaeuel') return me('Ich werfe das Knäuel hoch und fange es wieder. Spaßig. Aber wer würde dem hinterherjagen?');
   return me('Damit allein kann ich nichts anfangen.');
@@ -572,6 +589,33 @@ async function hang(item) {
   } else {
     await finale();
   }
+}
+
+// Easter Egg 1: der geheime Strumpf
+async function hangStocking() {
+  if (S.scene !== 'wohnzimmer') return;
+  take('socke'); S.f.strumpf = true; S.pop.add('strumpf'); sfx.sparkle(); render();
+  await nk('nk_strumpf', 'geschmeichelt');
+  S.nkFace = 'neutral'; S.sternFace = 'jubelnd'; render();
+  await line('stern_strumpf');
+  S.sternFace = S.hung.length ? 'normal' : 'traurig'; render();
+}
+// Easter Egg 3: zehnmal schnell auf Funkel tippen
+let starTaps = [];
+function starTapped() {
+  const now = Date.now();
+  starTaps = starTaps.filter((t) => now - t < 4000); starTaps.push(now);
+  if (starTaps.length < 10) return false;
+  starTaps = []; hideMenu();
+  run(async () => {
+    S.f.schwindel = (S.f.schwindel || 0) + 1;
+    const el = sceneEl.querySelector('[data-id="stern"]');
+    el?.classList.add('dizzy'); sfx.whoosh();
+    await wait(1600);
+    await line(S.f.schwindel === 1 ? 'stern_schwindel_1' : 'stern_schwindel_2');
+    el?.classList.remove('dizzy');
+  });
+  return true;
 }
 
 // Nussknacker-Dialog
@@ -742,7 +786,7 @@ async function startGame(t) {
   await wait(1200); t.remove(); vid?.remove();
   document.body.classList.remove('hide-ui');
   await line('stern_intro');
-  S.busy = false;
+  S.busy = false; S.startTime = Date.now();
   idleHint();
 }
 // Nach 75 Sekunden ohne Fortschritt meldet sich Funkel leise
@@ -759,6 +803,7 @@ function idleHint() {
 
 // ================= Finale =================
 async function finale() {
+  S.endTime = Date.now();
   S.sternFace = 'jubelnd'; render();
   await line('stern_finale');
   sfx.lightsOn();
@@ -791,7 +836,12 @@ async function finale() {
     await wait(5500);
   } else { v1?.remove(); snow('full', true); }
   const card = document.createElement('div'); card.className = 'endcard';
-  card.innerHTML = '<h1></h1><p></p>';
+  card.innerHTML = '<h1></h1><p></p><p class="extra"></p>';
+  const sec = Math.round(((S.endTime || Date.now()) - (S.startTime || Date.now())) / 1000);
+  const extra = [`Deine Zeit: ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`];
+  if (sec < 180) extra.push('🏅 Meisterdetektiv!');
+  if (S.f.strumpf) extra.push('★ Geheimer Strumpf gefunden');
+  card.querySelector('.extra').textContent = extra.join('   ·   ');
   card.querySelector('h1').textContent = CONFIG.gruss;
   card.querySelector('p').textContent = CONFIG.unterzeile;
   out.appendChild(card); void card.offsetWidth;
