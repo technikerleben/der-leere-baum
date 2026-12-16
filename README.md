@@ -8,27 +8,33 @@ Es läuft als statische Seite ohne Build-Schritt und lässt sich direkt mit Verc
 ```text
 index.html            Startseite
 css/style.css         Gestaltung
-js/game.js            Spiellogik, Räume, Texte, Dialoge
-js/audio.js           Musik und Geräusche (im Browser erzeugt, keine Dateien)
+js/game.js            Spiellogik, Räume, Klickflächen, Rätsel
+js/texte.js           Sprechertexte, gesprochene Zeilen, Gegenstände
+js/audio.js           Musik, Geräusche (im Browser erzeugt) und Wiedergabe der Stimmen
 js/snow.js            Schneefall (three.js)
 js/vendor/            three.js (MIT-Lizenz)
 assets/img/bg/        Hintergründe
 assets/img/figuren/   Stern, Nussknacker, Katze
 assets/img/objekte/   Gegenstände
-assets/audio/stimmen/ optionale Sprachaufnahmen (z. B. stern_intro.mp3)
-assets/video/         optionale Videos (video_intro.mp4, video_finale_innen.mp4, video_finale_aussen.mp4)
+assets/fonts/         Schriften Alegreya und Berkshire Swash (SIL OFL), lokal statt Google Fonts
+assets/audio/stimmen/ Sprachaufnahmen (Dateiname = Zeilen-ID in js/texte.js)
+assets/video/         Videos (aktuell video_finale_innen.mp4)
+tools/playtest.py     automatischer Durchlauf des ganzen Spiels (Playwright)
 ```
 
 ## Medien ergänzen
 
 Dateien einfach unter ihrem Namen in den passenden Ordner legen. Bilder dürfen `.webp`, `.png` oder `.jpg` sein.
-Fehlt ein Bild, zeigt das Spiel einen Platzhalter. Fehlt ein Video, gibt es eine Kamerafahrt über das Standbild.
-Fehlt eine Sprachaufnahme, liest der Browser den Text vor (Sprachausgabe des Geräts), der Text steht immer zusätzlich im Bild.
+Fehlt ein Bild, zeigt das Spiel einen Platzhalter.
+Neue Videos zusätzlich in `VIDEOS` oben in `js/game.js` eintragen, neue Sprachaufnahmen in `VOICED` in `js/texte.js`.
+Alles andere erscheint als Sprechblase.
 
 ## Ton
 
 Musik („Stille Nacht“ und „O Tannenbaum“, beide gemeinfrei) und alle Geräusche werden mit der Web Audio API
 im Browser erzeugt. Es gibt also keine Audiodateien mit Lizenzfragen.
+
+Oben rechts lassen sich Musik, Geräusche und Stimmen getrennt an- und ausschalten.
 
 ## Adressen-Parameter
 

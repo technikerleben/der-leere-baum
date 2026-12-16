@@ -1,6 +1,11 @@
+/* Schriften liegen im Repo (keine Verbindung zu Google Fonts nötig). Lizenz: SIL OFL, siehe assets/fonts. */
+@font-face { font-family: 'Alegreya'; font-weight: 500; font-display: swap; src: url('../assets/fonts/alegreya-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Alegreya'; font-weight: 700; font-display: swap; src: url('../assets/fonts/alegreya-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Berkshire Swash'; font-weight: 400; font-display: swap; src: url('../assets/fonts/berkshire-swash-latin-400-normal.woff2') format('woff2'); }
+
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: #05081a; overflow: hidden; }
-body { font-family: 'Alegreya', Georgia, serif; color: #fff7e6; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+body { font-family: 'Alegreya', Georgia, serif; font-weight: 500; color: #fff7e6; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 button { font-family: inherit; cursor: pointer; }
 
 /* Die Bühne hat feste Maße (Bildpixel) und wird per JS skaliert. */

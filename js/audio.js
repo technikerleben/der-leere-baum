@@ -14,6 +14,8 @@ const hz = (n) => {
 
 export function initAudio() {
   if (ctx) { ctx.resume(); return; }
+  // Handy gesperrt oder Tab gewechselt: Ton pausieren, danach weiter
+  document.addEventListener('visibilitychange', () => { if (document.hidden) ctx.suspend(); else ctx.resume(); });
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
   // Drei getrennte Kanäle mit eigenem Schalter: Musik, Geräusche, Stimmen
@@ -73,7 +75,7 @@ function tine(freq, t, vol = 0.25, dest = musicBus) {
   tone(freq * 5.4, t, 0.18, { vol: vol * 0.12, dest });
 }
 const now = () => ctx.currentTime + 0.02;
-const ok = () => ctx && sfxOn;
+const ok = () => ctx && sfxOn && ctx.state === 'running';
 
 // ---------- Melodien ----------
 // [Note, Länge in Achteln]
@@ -110,6 +112,7 @@ export function startMusic() {
   musicOn = true;
   const loop = () => {
     if (!musicOn) return;
+    if (ctx.state !== 'running') { musicTimer = setTimeout(loop, 1000); return; } // pausiert: nichts aufstauen
     const unit = 0.42, t0 = now() + 0.1;
     const end = playMelody(STILLE_NACHT, t0, unit, 0.22, musicBus);
     STILLE_BASS.forEach((b, i) => {
@@ -121,7 +124,7 @@ export function startMusic() {
   };
   loop();
 }
-export function stopMusic() { musicOn = false; clearTimeout(musicTimer); }
+
 export function duckMusic(on) {
   if (ctx) musicBus.gain.setTargetAtTime(on ? 0.06 : 0.18, ctx.currentTime, 0.3);
 }
