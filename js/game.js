@@ -1,5 +1,5 @@
 // Der leere Baum – ein kleines Weihnachts-Point-and-Click-Adventure
-import { initAudio, setEnabled, startMusic, fire, musicBox, sfx, duckMusic } from './audio.js';
+import { initAudio, setEnabled, startMusic, fire, musicBox, sfx, duckMusic, loadVoice, playVoice, stopVoiceAudio } from './audio.js';
 
 // ================= Einstellungen =================
 const params = new URLSearchParams(location.search);
@@ -136,6 +136,7 @@ function pickVoice() {
 if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 
 function stopVoice() {
+  stopVoiceAudio();
   if (curAudio) { curAudio.pause(); curAudio = null; }
   if (window.speechSynthesis) speechSynthesis.cancel();
 }
@@ -163,8 +164,8 @@ function speakTTS(text, who) {
 }
 async function voice(id, text, who) {
   if (!S.voice || !S.sound || who === 'me' || !VOICED.has(id)) return 'off';
-  const r = await playVoiceFile(id);
-  if (r === 'done') return 'done';
+  const buf = await Promise.race([loadVoice(id), wait(8000).then(() => null)]);
+  if (buf) return playVoice(buf);
   return speakTTS(text, who);
 }
 async function say(who, text, id) {
@@ -720,6 +721,7 @@ function preload() {
 }
 async function startGame(t) {
   initAudio(); startMusic();
+  VOICED.forEach((id) => loadVoice(id));
   if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
   try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); } catch {}
   try { await screen.orientation?.lock?.('landscape'); } catch {}

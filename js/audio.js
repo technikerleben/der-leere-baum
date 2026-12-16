@@ -198,3 +198,27 @@ export const sfx = {
     ['C5', 'E5', 'G5', 'C6', 'E6', 'G6', 'C7'].forEach((n, i) => tine(hz(n), t + i * 0.11, 0.25, sfxBus));
   },
 };
+
+// ---------- Sprachaufnahmen (über Web Audio, damit sie auch auf iPhones zuverlässig starten) ----------
+const voiceBuf = new Map();
+export function loadVoice(id) {
+  if (!ctx) return Promise.resolve(null);
+  if (!voiceBuf.has(id)) {
+    voiceBuf.set(id, fetch(`assets/audio/stimmen/${id}.mp3`)
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((ab) => (ab ? new Promise((res) => ctx.decodeAudioData(ab, res, () => res(null))) : null))
+      .catch(() => null));
+  }
+  return voiceBuf.get(id);
+}
+let voiceSrc = null;
+export function playVoice(buf) {
+  return new Promise((res) => {
+    const s = ctx.createBufferSource(); s.buffer = buf;
+    const g = ctx.createGain(); g.gain.value = 1.1;
+    s.connect(g); g.connect(master);
+    s.onended = () => { if (voiceSrc === s) voiceSrc = null; res('done'); };
+    voiceSrc = s; s.start();
+  });
+}
+export function stopVoiceAudio() { if (voiceSrc) { try { voiceSrc.stop(); } catch {} voiceSrc = null; } }
