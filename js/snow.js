@@ -33,12 +33,16 @@ export function createSnow(canvas, { count = 700, speed = 1, size = 1 } = {}) {
   });
   scene.add(new THREE.Points(geo, mat));
 
+  // Die Bühne wird per CSS skaliert. Gemessen wird deshalb die tatsächlich sichtbare Größe,
+  // sonst werden die Flocken auf dem Handy winzig (bis unsichtbar).
   const resize = () => {
-    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
+    const r = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
     renderer.setSize(w, h, false);
     mat.uniforms.uScale.value = size * Math.max(0.6, Math.min(w, h) / 500) * renderer.getPixelRatio();
   };
   const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
+  addEventListener('resize', () => setTimeout(resize, 50));
 
   let running = true, last = performance.now(), t = 0;
   const tick = (now) => {
@@ -58,6 +62,6 @@ export function createSnow(canvas, { count = 700, speed = 1, size = 1 } = {}) {
   // Pausieren statt zerstören: renderer.dispose() einer Instanz friert andere Instanzen ein.
   return {
     pause() { running = false; },
-    resume() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); } },
+    resume() { resize(); if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); } },
   };
 }

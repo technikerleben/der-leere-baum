@@ -649,7 +649,7 @@ async function snow(which, on) {
       const { createSnow } = await import('./snow.js');
       layer = snowLayers[which] = which === 'full'
         ? createSnow(canvas, { count: 650 })
-        : createSnow(canvas, { count: 90, speed: 0.8, size: 0.7 });
+        : createSnow(canvas, { count: 140, speed: 0.9, size: 1.4 });
     }
     if (layer) on ? layer.resume() : layer.pause();
   } catch (err) { console.warn('Schnee nicht verfügbar', err); }
