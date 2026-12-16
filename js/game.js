@@ -694,7 +694,7 @@ function playVideo(name) {
     v.addEventListener('playing', () => { started = true; });
     v.addEventListener('ended', () => res(d));
     v.addEventListener('error', fail);
-    setTimeout(fail, 4000);
+    setTimeout(fail, 9000);
     d.appendChild(v);
     v.play().catch(() => {});
   });
@@ -722,6 +722,7 @@ function preload() {
 async function startGame(t) {
   initAudio(); startMusic();
   VOICED.forEach((id) => loadVoice(id));
+  setTimeout(() => fetch('assets/video/video_finale_innen.mp4').catch(() => {}), 8000); // Video vorab laden
   if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
   try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); } catch {}
   try { await screen.orientation?.lock?.('landscape'); } catch {}
@@ -771,7 +772,7 @@ async function finale() {
       sceneEl.appendChild(b);
     }
   }
-  await wait(4500);
+  await wait(2500);
   document.body.classList.add('hide-ui'); fire(false);
   const v1 = await playVideo('video_finale_innen');
   // Außenansicht mit Gruß
