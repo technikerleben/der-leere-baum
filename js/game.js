@@ -71,6 +71,7 @@ const LINES = {
 // Nur diese Zeilen werden gesprochen (Aufnahme oder Gerätestimme). Alles andere erscheint als Sprechblase.
 const VOICED = new Set([
   'stern_intro', 'stern_finale', 'stern_abschied',
+  'stern_glocke', 'stern_glaskugel', 'stern_strohstern', 'stern_zapfen', 'stern_noch_drei', 'stern_noch_zwei', 'stern_noch_einer',
   'nk_begruessung', 'nk_schnurrbart', 'nk_kurbel', 'nk_wache', 'nk_tschuess', 'nk_hut', 'nk_holzklotz', 'nk_haus', 'nk_danach', 'nk_nein',
 ]);
 
