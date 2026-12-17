@@ -36,6 +36,7 @@ export function initAudio() {
   musicMute.connect(verb);
   const sv = ctx.createGain(); sv.gain.value = 0.25; sfxMute.connect(sv); sv.connect(verb);
   // Rauschen
+  loadSamples();
   noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const nd = noise.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
@@ -159,6 +160,23 @@ export function fire(on) {
   }, 260);
 }
 
+// ---------- Aufgenommene Geräusche (assets/audio/sfx), sonst Synthese als Rückfall ----------
+const SAMPLES = ['katze_schnurren', 'katze_fauchen', 'katze_miau'];
+const sampleBuf = {};
+function loadSamples() {
+  SAMPLES.forEach((n) => fetch(`assets/audio/sfx/${n}.mp3`)
+    .then((r) => (r.ok ? r.arrayBuffer() : null))
+    .then((ab) => ab && new Promise((res) => ctx.decodeAudioData(ab, res, () => res(null))))
+    .then((buf) => { if (buf) sampleBuf[n] = buf; })
+    .catch(() => {}));
+}
+function sample(n, vol = 1) {
+  const buf = sampleBuf[n]; if (!buf) return false;
+  const s = ctx.createBufferSource(), g = ctx.createGain();
+  s.buffer = buf; g.gain.value = vol; s.connect(g); g.connect(sfxBus); s.start();
+  return true;
+}
+
 // ---------- Geräusche ----------
 export const sfx = {
   pickup() { if (!ok()) return; const t = now(); tone(880, t, 0.12, { vol: 0.2 }); tone(1320, t + 0.08, 0.25, { vol: 0.2 }); },
@@ -167,7 +185,7 @@ export const sfx = {
   whoosh() { if (!ok()) return; burst(now(), 0.4, { type: 'bandpass', freq: 400, sweepTo: 2200, q: 1.5, vol: 0.35, attack: 0.08 }); },
   thud() { if (!ok()) return; tone(95, now(), 0.15, { vol: 0.4, glideTo: 60 }); },
   purr() {
-    if (!ok()) return; const t = now();
+    if (!ok() || sample('katze_schnurren', 1.2)) return; const t = now();
     const s = ctx.createBufferSource(); s.buffer = noise;
     const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260;
     const g = ctx.createGain(); g.gain.value = 0;
@@ -177,9 +195,9 @@ export const sfx = {
     s.connect(f); f.connect(g); g.connect(out); out.connect(sfxBus);
     s.start(t); lfo.start(t); s.stop(t + 2); lfo.stop(t + 2);
   },
-  hiss() { if (!ok()) return; burst(now(), 0.55, { freq: 3500, vol: 0.3, attack: 0.03 }); },
+  hiss() { if (!ok() || sample('katze_fauchen', 1.1)) return; burst(now(), 0.55, { freq: 3500, vol: 0.3, attack: 0.03 }); },
   meow() {
-    if (!ok()) return; const t = now();
+    if (!ok() || sample('katze_miau')) return; const t = now();
     const o = ctx.createOscillator(); o.type = 'sawtooth';
     o.frequency.setValueAtTime(480, t); o.frequency.linearRampToValueAtTime(760, t + 0.22); o.frequency.linearRampToValueAtTime(430, t + 0.6);
     const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 4;

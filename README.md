@@ -31,6 +31,8 @@ Alles andere erscheint als Sprechblase.
 
 ## Ton
 
+Katzengeräusche (`assets/audio/sfx/`) und alle Stimmen sind mit ElevenLabs erzeugt. Fehlt eine Geräuschdatei, wird der Klang synthetisch erzeugt.
+
 Musik („Stille Nacht“ und „O Tannenbaum“, beide gemeinfrei) und alle Geräusche werden mit der Web Audio API
 im Browser erzeugt. Es gibt also keine Audiodateien mit Lizenzfragen.
 
