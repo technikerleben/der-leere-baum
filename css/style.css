@@ -51,10 +51,10 @@ button { font-family: inherit; cursor: pointer; }
   mix-blend-mode: screen; }
 
 /* Kamin im Wohnzimmer, gesehen durch die Flurtür: gleiche Flammen, kleiner (Seitenverhältnis 170:190) */
-#flames2 { position: absolute; z-index: 1; left: 96px; top: 416px; width: 102px; height: 114px; pointer-events: none; display: none;
-  border-radius: 51px 51px 0 0 / 48px 48px 0 0;
+#flames2 { position: absolute; z-index: 1; left: 65px; top: 405px; width: 82px; height: 92px; pointer-events: none; display: none;
+  border-radius: 41px 41px 0 0 / 38px 38px 0 0;
   -webkit-mask-image: linear-gradient(to top, transparent 0, #000 22%); mask-image: linear-gradient(to top, transparent 0, #000 22%); }
-#fireglow2 { position: absolute; z-index: 3; left: -180px; top: 230px; width: 660px; height: 560px; pointer-events: none; display: none;
+#fireglow2 { position: absolute; z-index: 3; left: -224px; top: 190px; width: 660px; height: 560px; pointer-events: none; display: none;
   background: radial-gradient(closest-side, rgba(255, 150, 50, .26), rgba(255, 120, 30, .08) 60%, rgba(255, 110, 20, 0));
   mix-blend-mode: screen; }
 
