@@ -48,6 +48,9 @@ export const LINES = {
 // Nur diese Zeilen werden gesprochen (Aufnahme oder Gerätestimme). Alles andere erscheint als Sprechblase.
 export const VOICED = new Set([
   'stern_intro', 'stern_finale', 'stern_abschied',
+  'stern_tipp_glocke_1', 'stern_tipp_glocke_2', 'stern_tipp_glocke_3', 'stern_tipp_kugel_1', 'stern_tipp_kugel_2', 'stern_tipp_kugel_3',
+  'stern_tipp_strohstern_1', 'stern_tipp_strohstern_2', 'stern_tipp_strohstern_3', 'stern_tipp_zapfen_1', 'stern_tipp_zapfen_2', 'stern_tipp_zapfen_3',
+  'stern_tipp_aufhaengen', 'stern_leerlauf', 'stern_zurueck', 'stern_strumpf', 'stern_schwindel_1', 'stern_schwindel_2',
   'stern_glocke', 'stern_glaskugel', 'stern_strohstern', 'stern_zapfen', 'stern_noch_drei', 'stern_noch_zwei', 'stern_noch_einer',
   'nk_begruessung', 'nk_schnurrbart', 'nk_kurbel', 'nk_wache', 'nk_tschuess', 'nk_hut', 'nk_holzklotz', 'nk_haus', 'nk_danach', 'nk_nein', 'nk_strumpf',
 ]);

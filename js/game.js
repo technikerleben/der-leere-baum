@@ -745,7 +745,7 @@ function preload() {
 }
 async function startGame(t, saved) {
   initAudio(); startMusic();
-  VOICED.forEach((id) => loadVoice(id));
+  VOICED.forEach((id) => { if (!id.startsWith('stern_tipp')) loadVoice(id); }); // Tipps erst bei Bedarf laden
   setTimeout(() => fetch('assets/video/video_finale_innen.mp4').catch(() => {}), 8000); // Video vorab laden
   if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
   try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); } catch {}
