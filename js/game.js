@@ -741,7 +741,7 @@ function preload() {
   ['bg_wohnzimmer', 'bg_flur', 'closeup_sofa', 'haus_aussen_hell', 'bg_wohnzimmer_finale',
     'stern_normal', 'stern_traurig', 'stern_jubelnd', 'nussknacker_neutral', 'nussknacker_empoert', 'nussknacker_geschmeichelt',
     'katze_schlafend_glocke', 'katze_rennend', 'katze_spielt', 'spieluhr_zu', 'spieluhr_offen',
-    ...Object.keys(ITEMS)].forEach((n) => loadImg(n));
+    ...Object.entries(ITEMS).map(([id, it]) => it.img || id)].forEach((n) => loadImg(n));
 }
 async function startGame(t, saved) {
   initAudio(); startMusic();
